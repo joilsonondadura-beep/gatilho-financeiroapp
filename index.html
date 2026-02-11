@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <title>Gatilho Financeiro</title>
+  <meta name="theme-color" content="#5856D6" />
+
+  <style>
+    /* =========================================
+       1. DESIGN SYSTEM (BASE)
+       ========================================= */
+    :root {
+      --primary: #007aff;
+      --primary-glow: rgba(0, 122, 255, 0.1);
+      --secondary: #34c759;
+      --danger: #ff3b30;
+      --warning: #ff9500;
+      --success: #10b981;
+
+      --bg-body: #f2f2f7;
+      --bg-card: #ffffff;
+      --bg-nav: rgba(249, 249, 249, 0.9);
+
+      --text-main: #000000;
+      --text-muted: #8e8e93;
+
+      --border: rgba(60, 60, 67, 0.18);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --radius-full: 999px;
+
+      --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter",
+        "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+      --safe-area-bottom: env(safe-area-inset-bottom);
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #000000;
+      --bg-card: #1c1c1e;
+      --bg-nav: rgba(28, 28, 30, 0.9);
+      --text-main: #ffffff;
+      --text-muted: #98989d;
+      --border: rgba(255, 255, 255, 0.1);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: #e5e5e5;
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Container Mobile */
+    #app-root {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-body);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 480px) {
+      #app-root {
+        width: 390px;
+        height: 844px;
+        border-radius: 40px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        border: 8px solid #333;
+        background: var(--bg-card);
+      }
+    }
+
+    /* UTILITÁRIOS */
+    .text-sm {
+      font-size: 0.85rem;
+    }
+    .text-xs {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .text-muted {
+      color: var(--text-muted);
+    }
+    .font-bold {
+      font-weight: 700;
+    }
+    .text-center {
+      text-align: center;
+    }
+    .flex {
+      display: flex;
+    }
+    .items-center {
+      align-items: center;
+    }
+    .justify-between {
+      justify-content: space-between;
+    }
+    .w-full {
+      width: 100%;
+    }
+
+    /* COMPONENTES BASE */
+    .btn {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      background: var(--text-main);
+      color: var(--bg-card);
+      transition: transform 0.1s;
+    }
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    /* INPUTS */
+    .input-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .input-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+    .input-field {
+      width: 100%;
+      padding: 16px;
+      background: var(--bg-body);
+      border: 2px solid transparent;
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      font-size: 1rem;
+      font-family: var(--font-main);
+    }
+    .input-field.error {
+      border-color: var(--danger);
+      background: rgba(255, 59, 48, 0.05);
+    }
+    .input-field:focus {
+      border-color: var(--primary);
+      background: var(--bg-card);
+    }
+
+    .input-hidden {
+      display: none;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--bg-card);
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    /* SISTEMA DE TELAS */
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      background: var(--bg-body);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      padding: 20px;
+      padding-bottom: 100px;
+      transform: translateY(8px);
+    }
+    .screen.active {
+      opacity: 1;
+      pointer-events: all;
+      z-index: 2;
+      transform: translateY(0);
+    }
+    .screen::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* HEADERS */
+    .screen-header {
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .screen-header h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .screen-header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      opacity: 0.7;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 85px;
+      background: var(--bg-nav);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 50;
+      padding-bottom: var(--safe-area-bottom);
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+      flex: 1;
+      height: 100%;
+      user-select: none;
+    }
+    .nav-item.active {
+      color: var(--primary);
+    }
+    .nav-item:active {
+      color: var(--primary);
+    }
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      margin-bottom: 4px;
+      transition: 0.2s;
+      stroke-width: 2;
+      stroke: currentColor;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .nav-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    /* TOAST */
+    #toast {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: var(--text-main);
+      color: var(--bg-card);
+      padding: 12px 18px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transition: all 0.3s;
+      width: max-content;
+      max-width: 90%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #toast.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    #toast.success {
+      background: var(--secondary);
+      color: #fff;
+    }
+    #toast.error {
+      background: var(--danger);
+      color: #fff;
+    }
+    #toast .toast-icon {
+      width: 18px;
+      height: 18px;
+      opacity: 0.9;
+    }
+    #toast .toast-msg {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 260px;
+    }
+
+    /* Cores para barras */
+    .bg-success {
+      background: var(--secondary);
+    }
+    .bg-warning {
+      background: var(--warning);
+    }
+    .bg-danger {
+      background: var(--danger);
+    }
+
+    /* --- ESTILOS ESPECÍFICOS --- */
+
+    /* Lançamentos */
+    .method-tip,
+    .alert-box,
+    .protection-box {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+    .method-tip p,
+    .alert-box p,
+    .protection-box p {
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .tx-item {
+      background: var(--bg-card);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      transition: 0.1s;
+    }
+    .tx-item:active {
+      transform: scale(0.98);
+      background: var(--bg-body);
+    }
+    .tx-val {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    /* Assinaturas */
+    .sub-item {
+      background: var(--bg-card);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+    .sub-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--warning);
+    }
+    .sub-item.cancelled {
+      opacity: 0.6;
+      background: var(--bg-body);
+      border-color: transparent;
+    }
+    .sub-item.cancelled::before {
+      background: var(--text-muted);
+    }
+    .sub-item.cancelled .sub-info h4 {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .sub-info h4 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .sub-info span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Orçamento */
+    .protection-box {
+      background-color: rgba(0, 122, 255, 0.1);
+      border: 1px solid rgba(0, 122, 255, 0.2);
+      color: var(--primary);
+    }
+    .big-number-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .big-number {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 16px;
+    }
+    .progress-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(60, 60, 67, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .progress-label {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    /* Dívidas */
+    .debt-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .debt-stat {
+      background: var(--bg-card);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .debt-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+    .debt-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .debt-item {
+      background: var(--bg-card);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .debt-name {
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .debt-details {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .debt-amount {
+      text-align: right;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .debt-amount span {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-weight: 700;
+    }
+
+    /* Metas */
+    .motivation-box {
+      background-color: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: #10b981;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .motivation-box p {
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .goal-summary {
+      background: var(--bg-card);
+      padding: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      border-radius: var(--radius-md);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .goal-card {
+      background: var(--bg-card);
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      transition: all 0.2s;
+      cursor: pointer;
+      user-select: none;
+    }
+    .goal-card:active {
+      border-color: #5856d6;
+      background: linear-gradient(
+        to bottom right,
+        rgba(88, 86, 214, 0.05),
+        rgba(88, 86, 214, 0.01)
+      );
+      transform: scale(1.01);
+      box-shadow: 0 4px 10px rgba(88, 86, 214, 0.15);
+    }
+
+    /* Concluída (dourado) */
+    .goal-card.goal-completed {
+      border-style: solid;
+      border-color: #d4af37;
+    }
+    .goal-card.goal-completed .goal-title {
+      color: #d4af37;
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+    .goal-card.goal-completed .progress-fill {
+      background: #d4af37;
+      box-shadow: 0 0 4px 2px rgba(212, 175, 55, 0.25);
+    }
+    .goal-percent {
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal-sheet {
+      background: var(--bg-card);
+      width: 100%;
+      border-radius: 24px 24px 0 0;
+      padding: 24px;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      max-height: 90%;
+      overflow-y: auto;
+    }
+    .modal-overlay.open .modal-sheet {
+      transform: translateY(0);
+    }
+    .modal-sheet h2 {
+      margin-bottom: 24px;
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+    }
+
+    .status-switch,
+    .type-switch {
+      display: flex;
+      background: var(--bg-body);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      gap: 6px;
+    }
+    .status-opt,
+    .type-opt {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: 0.2s;
+      user-select: none;
+    }
+
+    .type-opt.active-expense {
+      background: var(--bg-card);
+      color: var(--danger);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    .type-opt.active-income {
+      background: var(--bg-card);
+      color: var(--secondary);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .status-opt.active-ativa {
+      background: var(--bg-card);
+      color: var(--warning);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    .status-opt.active-cancelada {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    /* ERROS */
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.8rem;
+      margin-top: 6px;
+      display: none;
+      margin-left: 4px;
+      font-weight: 600;
+    }
+    .input-group.has-error .error-msg {
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app-root">
+    <!-- TOAST -->
+    <div id="toast">
+      <svg class="toast-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M20 6L9 17l-5-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+      <span id="toast-msg" class="toast-msg">Mensagem aqui</span>
+    </div>
+
+    <!-- TELAS -->
+    <section id="screen-painel" class="screen">
+      <div class="screen-header">
+        <p>Bem-vindo de volta</p>
+        <h1>Seu Painel</h1>
+      </div>
+
+      <div class="empty-state">
+        <div class="empty-icon">🏠</div>
+        <p>Visão geral em breve.</p>
+      </div>
+    </section>
+
+    <section id="screen-lancamentos" class="screen">
+      <div class="screen-header">
+        <p>Registro</p>
+        <h1>Lançamentos</h1>
+      </div>
+
+      <div class="method-tip">
+        <span style="font-size: 1.2rem">👋</span>
+        <p>Hoje é só registrar. Não tente consertar nada ainda.</p>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between">
+          <span class="text-xs text-muted">Total Entradas</span>
+          <span class="font-bold" style="color: var(--secondary)" id="total-income"
+            >R$ 0,00</span
+          >
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 10px">
+          <span class="text-xs text-muted">Total Saídas</span>
+          <span class="font-bold" style="color: var(--danger)" id="total-expense"
+            >R$ 0,00</span
+          >
+        </div>
+      </div>
+
+      <button class="btn" style="margin-bottom: 30px" onclick="Transactions.openModal()">
+        + Adicionar Lançamento
+      </button>
+
+      <div id="transactions-list"></div>
+    </section>
+
+    <section id="screen-assinaturas" class="screen">
+      <div class="screen-header">
+        <p>Planejamento</p>
+        <h1>Assinaturas</h1>
+      </div>
+
+      <div class="alert-box">
+        <span style="font-size: 1.2rem">⚠️</span>
+        <p>Esses gastos passaram despercebidos, mas drenam seu dinheiro todo mês.</p>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span class="text-muted text-xs">Sangria Mensal Total</span>
+          <span
+            class="font-bold"
+            style="font-size: 1.2rem; color: var(--warning)"
+            id="total-recurring"
+            >R$ 0,00</span
+          >
+        </div>
+      </div>
+
+      <button class="btn" onclick="Assinaturas.openModal()">+ Adicionar Assinatura</button>
+      <div id="subscriptions-list" style="margin-top: 16px"></div>
+    </section>
+
+    <section id="screen-orcamento" class="screen">
+      <div class="screen-header">
+        <p>Controle</p>
+        <h1>Orçamento</h1>
+      </div>
+
+      <div class="protection-box">
+        <span style="font-size: 1.2rem">🛡️</span>
+        <p>Limites não são prisão. São proteção para o seu futuro.</p>
+      </div>
+
+      <div id="budget-container" style="display: none">
+        <div class="big-number-label">Seu Limite Mensal</div>
+        <div class="big-number" id="orc-display-limit">R$ 0,00</div>
+
+        <div class="progress-container">
+          <div class="progress-header">
+            <span id="orc-status-text">Sob Controle</span>
+            <span id="orc-pct-text">0%</span>
+          </div>
+
+          <div class="progress-track">
+            <div id="orc-bar" class="progress-fill bg-success"></div>
+          </div>
+
+          <div
+            class="progress-label"
+            style="margin-top: 10px; display: flex; justify-content: space-between"
+          >
+            <span>Gasto: R$ <span id="orc-gasto">0,00</span></span>
+            <span>Restante: R$ <span id="orc-restante">0,00</span></span>
+          </div>
+        </div>
+
+        <button
+          class="btn"
+          style="
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+          "
+          onclick="Budget.openModal()"
+        >
+          Editar Orçamento
+        </button>
+      </div>
+
+      <div id="budget-empty-state">
+        <div class="card text-center" style="padding: 40px 20px">
+          <p style="font-size: 3rem; margin-bottom: 16px">🎯</p>
+          <p class="font-bold" style="margin-bottom: 10px">Defina seu teto de gastos.</p>
+          <p class="text-muted text-sm" style="margin-bottom: 18px">
+            Saber até onde você pode ir é fundamental.
+          </p>
+          <button class="btn" onclick="Budget.openModal()">Definir Orçamento</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-dividas" class="screen">
+      <div class="screen-header">
+        <p>Controle</p>
+        <h1>Dívidas</h1>
+      </div>
+
+      <div class="protection-box">
+        <span style="font-size: 1.2rem">💸</span>
+        <p>Dívida não é fracasso. É falta de método. Organize-se e saia do buraco.</p>
+      </div>
+
+      <div class="debt-summary">
+        <div class="debt-stat">
+          <div class="debt-label">Total Devido</div>
+          <div class="debt-value" id="debt-total-owed">R$ 0,00</div>
+        </div>
+        <div class="debt-stat">
+          <div class="debt-label">Mensal</div>
+          <div class="debt-value" id="debt-monthly-commitment">R$ 0,00</div>
+        </div>
+      </div>
+
+      <button class="btn" style="margin-bottom: 24px" onclick="Debts.openModal()">
+        + Adicionar Dívida
+      </button>
+
+      <div id="debts-list"></div>
+    </section>
+
+    <section id="screen-metas" class="screen">
+      <div class="screen-header">
+        <p>Motivação</p>
+        <h1>Metas</h1>
+      </div>
+
+      <div class="motivation-box">
+        <span style="font-size: 1.2rem">🚀</span>
+        <p>Organizar é o começo. Avançar é a consequência.</p>
+      </div>
+
+      <div class="goal-summary">
+        <div class="debt-stat">
+          <div class="debt-label">Total Poupado</div>
+          <div class="debt-value" id="goals-saved">R$ 0,00</div>
+        </div>
+        <div class="debt-stat">
+          <div class="debt-label">Total Alvo</div>
+          <div class="debt-value" id="goals-target">R$ 0,00</div>
+        </div>
+      </div>
+
+      <button class="btn" style="margin-bottom: 24px" onclick="Goals.openModal()">
+        + Criar Meta
+      </button>
+
+      <div id="goals-list"></div>
+    </section>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <div class="nav-item" onclick="navigateTo('painel')" data-target="painel">
+        <svg class="nav-icon" viewBox="0 0 24 24">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2 2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span class="nav-label">Painel</span>
+      </div>
+
+      <div class="nav-item" onclick="navigateTo('lancamentos')" data-target="lancamentos">
+        <svg class="nav-icon" viewBox="0 0 24 24">
+          <line x1="12" y1="1" x2="12" y2="23"></line>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+        <span class="nav-label">Lançamentos</span>
+      </div>
+
+      <div class="nav-item" onclick="navigateTo('assinaturas')" data-target="assinaturas">
+        <svg class="nav-icon" viewBox="0 0 24 24">
+          <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+          <line x1="1" y1="10" x2="23" y2="10"></line>
+        </svg>
+        <span class="nav-label">Assinaturas</span>
+      </div>
+
+      <div class="nav-item" onclick="navigateTo('orcamento')" data-target="orcamento">
+        <svg class="nav-icon" viewBox="0 0 24 24">
+          <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+          <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+        </svg>
+        <span class="nav-label">Orçamento</span>
+      </div>
+
+      <div class="nav-item" onclick="navigateTo('dividas')" data-target="dividas">
+        <svg class="nav-icon" viewBox="0 0 24 24">
+          <path d="M12 2v20"></path>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+        <span class="nav-label">Dívidas</span>
+      </div>
+
+      <div class="nav-item" onclick="navigateTo('metas')" data-target="metas">
+        <svg class="nav-icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 2v20"></path>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+        <span class="nav-label">Metas</span>
+      </div>
+    </nav>
+
+    <!-- MODAL LANÇAMENTOS -->
+    <div id="modal-add-tx" class="modal-overlay" onclick="Transactions.closeModalOutside(event)">
+      <div class="modal-sheet">
+        <h2>Novo Lançamento</h2>
+
+        <form onsubmit="Transactions.save(event)">
+          <div class="input-group">
+            <label class="input-label">Descrição</label>
+            <input type="text" id="inp-desc-tx" class="input-field" placeholder="O que foi?" />
+            <div class="error-msg" id="err-desc-tx">Digite o que foi.</div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Valor</label>
+            <input type="number" step="0.01" id="inp-valor-tx" class="input-field" placeholder="0,00" />
+            <div class="error-msg" id="err-valor-tx">Valor inválido.</div>
+          </div>
+
+          <div class="input-group" style="display: flex; gap: 10px">
+            <button
+              type="button"
+              id="btn-tx-expense"
+              class="btn"
+              style="background: var(--bg-body); color: var(--text-main); border: 1px solid var(--border)"
+              onclick="Transactions.setType('gasto')"
+            >
+              Saída
+            </button>
+            <button
+              type="button"
+              id="btn-tx-income"
+              class="btn"
+              style="background: var(--bg-body); color: var(--text-main); border: 1px solid var(--border)"
+              onclick="Transactions.setType('entrada')"
+            >
+              Entrada
+            </button>
+          </div>
+
+          <button type="submit" class="btn">Salvar</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL ASSINATURAS -->
+    <div id="modal-add-sub" class="modal-overlay" onclick="Assinaturas.closeModalOutside(event)">
+      <div class="modal-sheet">
+        <h2>Nova Assinatura</h2>
+
+        <form onsubmit="Assinaturas.save(event)">
+          <div class="input-group">
+            <label class="input-label">Nome do Serviço</label>
+            <input type="text" id="inp-nome-sub" class="input-field" placeholder="Ex: Netflix, Luz" />
+            <div class="error-msg" id="err-nome-sub">Digite o nome.</div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Valor Mensal</label>
+            <input type="number" step="0.01" id="inp-valor-sub" class="input-field" placeholder="0,00" />
+            <div class="error-msg" id="err-valor-sub">Valor inválido.</div>
+          </div>
+
+          <div class="status-switch">
+            <div class="status-opt active-ativa" id="btn-sub-ativa" onclick="Assinaturas.setStatus('ativa')">
+              Ativa
+            </div>
+            <div class="status-opt" id="btn-sub-cancelada" onclick="Assinaturas.setStatus('cancelada')">
+              Cancelada
+            </div>
+          </div>
+
+          <button type="submit" class="btn">Salvar Assinatura</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL ORÇAMENTO -->
+    <div id="modal-edit-budget" class="modal-overlay" onclick="Budget.closeModalOutside(event)">
+      <div class="modal-sheet">
+        <h2>Definir Orçamento</h2>
+
+        <form onsubmit="Budget.save(event)">
+          <div class="input-group">
+            <label class="input-label">Quanto você quer gastar no máximo este mês?</label>
+            <input
+              type="number"
+              step="0.01"
+              id="inp-valor-orc"
+              class="input-field"
+              placeholder="R$ 0,00"
+              style="font-size: 1.5rem; font-weight: 800"
+            />
+            <div class="error-msg" id="err-valor-orc">Defina um valor positivo.</div>
+          </div>
+
+          <button type="submit" class="btn" style="margin-top: 20px">Salvar Orçamento</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL DÍVIDAS -->
+    <div id="modal-add-debt" class="modal-overlay" onclick="Debts.closeModalOutside(event)">
+      <div class="modal-sheet">
+        <h2>Nova Dívida</h2>
+
+        <form onsubmit="Debts.save(event)">
+          <div class="input-group">
+            <label class="input-label">Nome da Dívida</label>
+            <input type="text" id="inp-nome-debt" class="input-field" placeholder="Empréstimo, Financiamento" />
+            <div class="error-msg" id="err-nome-debt">Digite o nome.</div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Valor Total</label>
+            <input type="number" step="0.01" id="inp-valor-debt" class="input-field" placeholder="0,00" />
+            <div class="error-msg" id="err-valor-debt">Valor deve ser positivo.</div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Parcela Mensal</label>
+            <input type="number" step="0.01" id="inp-parcela-debt" class="input-field" placeholder="0,00" />
+            <div class="error-msg" id="err-parcela-debt">Apenas números positivos.</div>
+          </div>
+
+          <button type="submit" class="btn">Salvar Dívida</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL METAS -->
+    <div id="modal-add-goal" class="modal-overlay" onclick="Goals.closeModalOutside(event)">
+      <div class="modal-sheet">
+        <h2>Nova Meta</h2>
+
+        <form onsubmit="Goals.save(event)">
+          <div class="input-group">
+            <label class="input-label">Nome do Objetivo</label>
+            <input
+              type="text"
+              id="inp-nome-goal"
+              class="input-field"
+              placeholder="Ex: Viagem, Carro Novo"
+              autocomplete="off"
+            />
+            <div class="error-msg" id="err-nome-goal">Digite um nome.</div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Valor Meta (Alvo)</label>
+            <input type="number" step="0.01" id="inp-valor-goal" class="input-field" placeholder="0,00" />
+            <div class="error-msg" id="err-valor-goal">Defina um valor.</div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Valor Atual (Opcional)</label>
+            <input
+              type="number"
+              step="0.01"
+              id="inp-atual-goal"
+              class="input-field"
+              placeholder="Quanto já guardou?"
+              style="color: var(--text-muted)"
+            />
+          </div>
+
+          <button type="submit" class="btn" style="margin-top: 8px">Criar Meta</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================
+       1. CONFIGURAÇÃO CENTRALIZADA
+       ========================================= */
+    const APP_CONFIG = {
+      name: "Gatilho Financeiro",
+      version: "1.0.0",
+    };
+
+    /* =========================================
+       2. ESTADO DA APLICAÇÃO
+       ========================================= */
+    const AppState = {
+      transactions: [],
+      assinaturas: [],
+      budget: { valorMensal: 0 },
+      debts: [],
+      goals: [],
+
+      load() {
+        try {
+          const txs = localStorage.getItem("gf_transactions_v1");
+          const subs = localStorage.getItem("gf_assinaturas_v1");
+          const bud = localStorage.getItem("gf_budget_v1");
+          const dbts = localStorage.getItem("gf_debts_v1");
+          const goals = localStorage.getItem("gf_goals_v1");
+
+          if (txs) this.transactions = JSON.parse(txs);
+          if (subs) this.assinaturas = JSON.parse(subs);
+          if (bud) this.budget = JSON.parse(bud);
+          if (dbts) this.debts = JSON.parse(dbts);
+          if (goals) this.goals = JSON.parse(goals);
+        } catch (e) {
+          console.error("Erro ao carregar", e);
+          this.transactions = [];
+          this.assinaturas = [];
+          this.budget = { valorMensal: 0 };
+          this.debts = [];
+          this.goals = [];
+        }
+      },
+
+      save() {
+        try {
+          localStorage.setItem("gf_transactions_v1", JSON.stringify(this.transactions));
+          localStorage.setItem("gf_assinaturas_v1", JSON.stringify(this.assinaturas));
+          localStorage.setItem("gf_budget_v1", JSON.stringify(this.budget));
+          localStorage.setItem("gf_debts_v1", JSON.stringify(this.debts));
+          localStorage.setItem("gf_goals_v1", JSON.stringify(this.goals));
+        } catch (e) {
+          console.error("Erro ao salvar", e);
+          UI.toast("Erro ao salvar dados", "error");
+        }
+      },
+    };
+
+    /* =========================================
+       3. NAVEGAÇÃO
+       ========================================= */
+    function navigateTo(screenName) {
+      const targetId = `screen-${screenName}`;
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) return;
+
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      targetEl.classList.add("active");
+      targetEl.scrollTop = 0;
+
+      document.querySelectorAll(".nav-item").forEach((i) => i.classList.remove("active"));
+      const activeNav = document.querySelector(`.nav-item[onclick="navigateTo('${screenName}')"]`);
+      if (activeNav) activeNav.classList.add("active");
+
+      // Hooks de renderização por tela
+      if (screenName === "lancamentos") Transactions.render();
+      if (screenName === "assinaturas") Assinaturas.render();
+      if (screenName === "orcamento") Budget.render();
+      if (screenName === "dividas") Debts.render();
+      if (screenName === "metas") Goals.render();
+    }
+
+    /* =========================================
+       4. UI UTILS
+       ========================================= */
+    const UI = {
+      toast(msg, type = "normal") {
+        const t = document.getElementById("toast");
+        const span = document.getElementById("toast-msg");
+        if (span) span.textContent = msg;
+
+        t.classList.remove("success", "error");
+        if (type === "error") t.classList.add("error");
+        if (type === "success") t.classList.add("success");
+
+        t.classList.add("visible");
+        setTimeout(() => t.classList.remove("visible"), 3000);
+      },
+
+      formatCurrency(val) {
+        const n = Number(val) || 0;
+        return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n);
+      },
+
+      createEmptyState(message, icon = "📝") {
+        return `
+          <div class="empty-state">
+            <div class="empty-icon">${icon}</div>
+            <p>${message}</p>
+          </div>
+        `;
+      },
+    };
+
+    /* =========================================
+       5. LÓGICA LANÇAMENTOS
+       ========================================= */
+    const Transactions = {
+      currentType: "gasto",
+
+      openModal() {
+        document.getElementById("inp-desc-tx").value = "";
+        document.getElementById("inp-valor-tx").value = "";
+        this.setType("gasto");
+        document.getElementById("modal-add-tx").classList.add("open");
+        setTimeout(() => document.getElementById("inp-desc-tx").focus(), 300);
+      },
+
+      closeModalOutside(e) {
+        if (e.target.id === "modal-add-tx") document.getElementById("modal-add-tx").classList.remove("open");
+      },
+
+      setType(type) {
+        this.currentType = type;
+        const btnExp = document.getElementById("btn-tx-expense");
+        const btnInc = document.getElementById("btn-tx-income");
+
+        btnExp.style.background = type === "gasto" ? "var(--danger)" : "var(--bg-body)";
+        btnInc.style.background = type === "entrada" ? "var(--secondary)" : "var(--bg-body)";
+        btnExp.style.color = type === "gasto" ? "#fff" : "var(--text-main)";
+        btnInc.style.color = type === "entrada" ? "#fff" : "var(--text-main)";
+      },
+
+      save(e) {
+        e.preventDefault();
+
+        const desc = document.getElementById("inp-desc-tx").value.trim();
+        const val = parseFloat(String(document.getElementById("inp-valor-tx").value).replace(",", "."));
+
+        let hasError = false;
+
+        if (!desc) {
+          document.getElementById("inp-desc-tx").classList.add("error");
+          document.getElementById("err-desc-tx").style.display = "block";
+          hasError = true;
+        } else {
+          document.getElementById("inp-desc-tx").classList.remove("error");
+          document.getElementById("err-desc-tx").style.display = "none";
+        }
+
+        if (isNaN(val) || val <= 0) {
+          document.getElementById("inp-valor-tx").classList.add("error");
+          document.getElementById("err-valor-tx").style.display = "block";
+          hasError = true;
+        } else {
+          document.getElementById("inp-valor-tx").classList.remove("error");
+          document.getElementById("err-valor-tx").style.display = "none";
+        }
+
+        if (hasError) return;
+
+        AppState.transactions.unshift({
+          id: Date.now(),
+          descricao: desc,
+          valor: val,
+          tipo: this.currentType,
+          data: new Date().toISOString(),
+        });
+
+        AppState.save();
+        document.getElementById("modal-add-tx").classList.remove("open");
+        UI.toast("Lançamento registrado", "success");
+
+        this.render();
+        Assinaturas.render();
+        Budget.render();
+        Debts.render();
+        Goals.render();
+      },
+
+      render() {
+        let inc = 0,
+          exp = 0;
+
+        AppState.transactions.forEach((t) => {
+          if (t.tipo === "entrada") inc += Number(t.valor) || 0;
+          else exp += Number(t.valor) || 0;
+        });
+
+        document.getElementById("total-income").innerText = UI.formatCurrency(inc);
+        document.getElementById("total-expense").innerText = UI.formatCurrency(exp);
+
+        const list = document.getElementById("transactions-list");
+        list.innerHTML = "";
+
+        if (AppState.transactions.length === 0) {
+          list.innerHTML = UI.createEmptyState("Nenhum lançamento ainda.", "📝");
+          return;
+        }
+
+        AppState.transactions.forEach((t) => {
+          const d = document.createElement("div");
+          d.className = "tx-item";
+
+          const isInc = t.tipo === "entrada";
+          d.innerHTML = `
+            <div>
+              <p class="font-bold" style="font-size: 1rem;">${t.descricao}</p>
+              <span class="text-xs text-muted" style="opacity: 0.8; margin-top: 4px; display:block;">
+                ${new Date(t.data).toLocaleDateString("pt-BR")}
+              </span>
+            </div>
+            <div class="tx-val" style="color: ${isInc ? "var(--secondary)" : "var(--danger)"}">
+              ${isInc ? "+" : "-"}${UI.formatCurrency(t.valor)}
+            </div>
+          `;
+          list.appendChild(d);
+        });
+      },
+    };
+
+    /* =========================================
+       6. LÓGICA ASSINATURAS
+       ========================================= */
+    const Assinaturas = {
+      currentStatus: "ativa",
+
+      openModal() {
+        document.getElementById("inp-nome-sub").value = "";
+        document.getElementById("inp-valor-sub").value = "";
+        this.setStatus("ativa");
+        document.getElementById("modal-add-sub").classList.add("open");
+        setTimeout(() => document.getElementById("inp-nome-sub").focus(), 300);
+      },
+
+      closeModalOutside(e) {
+        if (e.target.id === "modal-add-sub") document.getElementById("modal-add-sub").classList.remove("open");
+      },
+
+      setStatus(status) {
+        this.currentStatus = status;
+        const btnAtiva = document.getElementById("btn-sub-ativa");
+        const btnCancel = document.getElementById("btn-sub-cancelada");
+
+        btnAtiva.className = `status-opt ${status === "ativa" ? "active-ativa" : ""}`;
+        btnCancel.className = `status-opt ${status === "cancelada" ? "active-cancelada" : ""}`;
+      },
+
+      toggleStatus(id) {
+        const s = AppState.assinaturas.find((x) => x.id === id);
+        if (!s) return;
+
+        s.status = s.status === "ativa" ? "cancelada" : "ativa";
+        AppState.save();
+        UI.toast(s.status === "ativa" ? "Assinatura ativada" : "Assinatura cancelada");
+
+        this.render();
+        Budget.render();
+      },
+
+      save(e) {
+        e.preventDefault();
+
+        const nome = document.getElementById("inp-nome-sub").value.trim();
+        const val = parseFloat(String(document.getElementById("inp-valor-sub").value).replace(",", "."));
+
+        let hasError = false;
+
+        if (!nome) {
+          document.getElementById("inp-nome-sub").classList.add("error");
+          document.getElementById("err-nome-sub").style.display = "block";
+          hasError = true;
+        } else {
+          document.getElementById("inp-nome-sub").classList.remove("error");
+          document.getElementById("err-nome-sub").style.display = "none";
+        }
+
+        if (isNaN(val) || val <= 0) {
+          document.getElementById("inp-valor-sub").classList.add("error");
+          document.getElementById("err-valor-sub").style.display = "block";
+          hasError = true;
+        } else {
+          document.getElementById("inp-valor-sub").classList.remove("error");
+          document.getElementById("err-valor-sub").style.display = "none";
+        }
+
+        if (hasError) return;
+
+        AppState.assinaturas.unshift({
+          id: Date.now(),
+          nome,
+          valor: val,
+          status: this.currentStatus,
+        });
+
+        AppState.save();
+        document.getElementById("modal-add-sub").classList.remove("open");
+        UI.toast("Assinatura adicionada", "success");
+
+        this.render();
+        Budget.render();
+      },
+
+      render() {
+        const totalRec = AppState.assinaturas
+          .filter((s) => s.status === "ativa")
+          .reduce((sum, i) => sum + (Number(i.valor) || 0), 0);
+
+        document.getElementById("total-recurring").innerText = UI.formatCurrency(totalRec);
+
+        const list = document.getElementById("subscriptions-list");
+        list.innerHTML = "";
+
+        if (AppState.assinaturas.length === 0) {
+          list.innerHTML = UI.createEmptyState("Você não tem assinaturas cadastradas.", "💳");
+          return;
+        }
+
+        AppState.assinaturas.forEach((s) => {
+          const div = document.createElement("div");
+          const isAtiva = s.status === "ativa";
+          div.className = `sub-item ${isAtiva ? "" : "cancelled"}`;
+          div.innerHTML = `
+            <div class="sub-info">
+              <h4>${s.nome}</h4>
+              <span>${isAtiva ? "Mensal" : "Cancelada"}</span>
+            </div>
+            <div class="sub-val" style="font-weight:800; color: ${isAtiva ? "var(--warning)" : "var(--text-muted)"}">
+              ${UI.formatCurrency(s.valor)}
+            </div>
+          `;
+          div.onclick = () => this.toggleStatus(s.id);
+          list.appendChild(div);
+        });
+      },
+    };
+
+    /* =========================================
+       7. LÓGICA ORÇAMENTO
+       ========================================= */
+    const Budget = {
+      getRealExpense() {
+        const gastosDiarios = AppState.transactions
+          .filter((t) => t.tipo === "gasto")
+          .reduce((acc, t) => acc + (Number(t.valor) || 0), 0);
+
+        const gastosRecorrentes = AppState.assinaturas
+          .filter((s) => s.status === "ativa")
+          .reduce((acc, s) => acc + (Number(s.valor) || 0), 0);
+
+        return gastosDiarios + gastosRecorrentes;
+      },
+
+      openModal() {
+        const current = AppState.budget?.valorMensal || "";
+        document.getElementById("inp-valor-orc").value = current;
+        document.getElementById("modal-edit-budget").classList.add("open");
+        setTimeout(() => document.getElementById("inp-valor-orc").focus(), 300);
+      },
+
+      closeModalOutside(e) {
+        if (e.target.id === "modal-edit-budget") document.getElementById("modal-edit-budget").classList.remove("open");
+      },
+
+      save(e) {
+        e.preventDefault();
+        const val = parseFloat(String(document.getElementById("inp-valor-orc").value).replace(",", "."));
+
+        let hasError = false;
+        if (isNaN(val) || val <= 0) {
+          document.getElementById("inp-valor-orc").classList.add("error");
+          document.getElementById("err-valor-orc").style.display = "block";
+          hasError = true;
+        } else {
+          document.getElementById("inp-valor-orc").classList.remove("error");
+          document.getElementById("err-valor-orc").style.display = "none";
+        }
+        if (hasError) return;
+
+        AppState.budget.valorMensal = val;
+        AppState.save();
+
+        document.getElementById("modal-edit-budget").classList.remove("open");
+        UI.toast("Orçamento definido", "success");
+
+        this.render();
+        Goals.render();
+      },
+
+      render() {
+        const limit = Number(AppState.budget?.valorMensal) || 0;
+
+        if (limit <= 0) {
+          document.getElementById("budget-container").style.display = "none";
+          document.getElementById("budget-empty-state").style.display = "block";
+          return;
+        }
+
+        document.getElementById("budget-container").style.display = "block";
+        document.getElementById("budget-empty-state").style.display = "none";
+
+        const gasto = this.getRealExpense();
+        const restante = limit - gasto;
+        const pct = (gasto / limit) * 100;
+
+        document.getElementById("orc-display-limit").innerText = UI.formatCurrency(limit);
+        document.getElementById("orc-gasto").innerText = gasto.toFixed(2).replace(".", ",");
+        document.getElementById("orc-restante").innerText = restante.toFixed(2).replace(".", ",");
+
+        const bar = document.getElementById("orc-bar");
+        const statusText = document.getElementById("orc-status-text");
+        const pctText = document.getElementById("orc-pct-text");
+
+        bar.className = "progress-fill";
+        statusText.className = "progress-label";
+        pctText.style.color = "var(--text-muted)";
+
+        if (pct <= 70) {
+          bar.classList.add("bg-success");
+          statusText.innerText = "Sob Controle";
+          pctText.style.color = "var(--secondary)";
+        } else if (pct <= 90) {
+          bar.classList.add("bg-warning");
+          statusText.innerText = "Atenção";
+          pctText.style.color = "var(--warning)";
+        } else {
+          bar.classList.add("bg-danger");
+          statusText.innerText = "Zona de Alerta";
+          pctText.style.color = "var(--danger)";
+        }
+
+        const pctClamped = Math.min(100, Math.max(0, pct));
+        bar.style.width = `${pctClamped}%`;
+        pctText.textContent = `${Math.round(pct)}%`;
+      },
+    };
+
+    /* =========================================
+       8. LÓGICA DÍVIDAS
+       ========================================= */
+    const Debts = {
+      getMonthlyCommitment() {
+        return AppState.debts.reduce((total, d) => total + (Number(d.parcelaMensal) || 0), 0);
+      },
+
+      openModal() {
+        document.getElementById("inp-nome-debt").value = "";
+        document.getElementById("inp-valor-debt").value = "";
+        document.getElementById("inp-parcela-debt").value = "";
+        document.getElementById("modal-add-debt").classList.add("open");
+        setTimeout(() => document.getElementById("inp-nome-debt").focus(), 300);
+      },
+
+      closeModalOutside(e) {
+        if (e.target.id === "modal-add-debt") document.getElementById("modal-add-debt").classList.remove("open");
+      },
+
+      delete(id) {
+        AppState.debts = AppState.debts.filter((d) => d.id !== id);
+        AppState.save();
+        UI.toast("Dívida removida");
+        this.render();
+        Budget.render();
+      },
+
+      save(e) {
+        e.preventDefault();
+
+        const nome = document.getElementById("inp-nome-debt").value.trim();
+        const total = parseFloat(String(document.getElementById("inp-valor-debt").value).replace(",", "."));
+        const parcelaMensal = parseFloat(String(document.getElementById("inp-parcela-debt").value).replace(",", "."));
+
+        let hasError = false;
+
+        if (!nome) {
+          document.getElementById("inp-nome-debt").classList.add("error");
+          document.getElementById("err-nome-debt").style.display = "block";
+          hasError = true;
+        } else {
+          document.getElementById("inp-nome-debt").classList.remove("error");
+          document.getElementById("err-nome-debt").style.display = "none";
+        }
+
+        if (isNaN(total) || total <= 0) {
+          document.getElementById("inp-valor-debt").classList.add("error");
+          document.getElementById("err-valor-debt").style.display = "block";
+          hasError = true;
+        } else {
+          document.getElementById("inp-valor-debt").classList.remove("error");
+          document.getElementById("err-valor-debt").style.display = "none";
+        }
+
+        if (isNaN(parcelaMensal) || parcelaMensal <= 0) {
+          document.getElementById("inp-parcela-debt").classList.add("error");
+          document.getElementById("err-parcela-debt").style.display = "block";
+          hasError = true;
+        } else {
+          document.getElementById("inp-parcela-debt").classList.remove("error");
+          document.getElementById("err-parcela-debt").style.display = "none";
+        }
+
+        if (hasError) return;
+
+        AppState.debts.unshift({
+          id: Date.now(),
+          nome,
+          valorTotal: total,
+          parcelaMensal,
+        });
+
+        AppState.save();
+        document.getElementById("modal-add-debt").classList.remove("open");
+        UI.toast("Dívida registrada", "success");
+
+        this.render();
+        Budget.render();
+      },
+
+      render() {
+        const monthlyTotal = this.getMonthlyCommitment();
+        const totalOwed = AppState.debts.reduce((acc, d) => acc + (Number(d.valorTotal) || 0), 0);
+
+        document.getElementById("debt-total-owed").innerText = UI.formatCurrency(totalOwed);
+        document.getElementById("debt-monthly-commitment").innerText = UI.formatCurrency(monthlyTotal);
+
+        const list = document.getElementById("debts-list");
+        list.innerHTML = "";
+
+        if (AppState.debts.length === 0) {
+          list.innerHTML = UI.createEmptyState("Nenhuma dívida listada.", "💸");
+          return;
+        }
+
+        AppState.debts.forEach((d) => {
+          const div = document.createElement("div");
+          div.className = "debt-item";
+          div.style.borderLeft = "4px solid var(--danger)";
+          div.innerHTML = `
+            <div class="debt-info">
+              <div class="debt-name">${d.nome}</div>
+              <div class="debt-details">
+                Total: ${UI.formatCurrency(d.valorTotal)} • Parcela: ${UI.formatCurrency(d.parcelaMensal)}/mês
+              </div>
+            </div>
+            <div class="debt-amount">
+              ${UI.formatCurrency(d.valorTotal)}
+              <span>${UI.formatCurrency(d.parcelaMensal)}/mês</span>
+            </div>
+          `;
+          div.onclick = () => this.delete(d.id);
+          div.title = "Toque para remover";
+          list.appendChild(div);
+        });
+      },
+    };
+
+    /* =========================================
+       9. LÓGICA METAS (DIA 5)
+       ========================================= */
+    const Goals = {
+      openModal() {
+        document.getElementById("inp-nome-goal").value = "";
+        document.getElementById("inp-valor-goal").value = "";
+        document.getElementById("inp-atual-goal").value = "";
+        document.getElementById("modal-add-goal").classList.add("open");
+        setTimeout(() => document.getElementById("inp-nome-goal").focus(), 300);
+      },
+
+      closeModalOutside(e) {
+        if (e.target.id === "modal-add-goal") document.getElementById("modal-add-goal").classList.remove("open");
+      },
+
+      updateValue(id) {
+        const g = AppState.goals.find((x) => x.id === id);
+        if (!g) return;
+
+        const raw = prompt(`Quanto você quer adicionar na meta "${g.nome}"?`, "0");
+        const add = parseFloat(String(raw || "").replace(",", "."));
+
+        if (isNaN(add) || add <= 0) {
+          UI.toast("Valor inválido", "error");
+          return;
+        }
+
+        g.atual = (Number(g.atual) || 0) + add;
+
+        AppState.save();
+        UI.toast("Valor adicionado", "success");
+        this.render();
+      },
+
+      save(e) {
+        e.preventDefault();
+
+        const nome = document.getElementById("inp-nome-goal").value.trim();
+        const alvo = parseFloat(String(document.getElementById("inp-valor-goal").value).replace(",", "."));
+
+        let atual = parseFloat(String(document.getElementById("inp-atual-goal").value).replace(",", "."));
+        if (isNaN(atual) || atual < 0) atual = 0;
+
+        let hasError = false;
+
+        if (!nome) {
+          document.getElementById("inp-nome-goal").classList.add("error");
+          document.getElementById("err-nome-goal").style.display = "block";
+          hasError = true;
+        } else {
+          document.getElementById("inp-nome-goal").classList.remove("error");
+          document.getElementById("err-nome-goal").style.display = "none";
+        }
+
+        if (isNaN(alvo) || alvo <= 0) {
+          document.getElementById("inp-valor-goal").classList.add("error");
+          document.getElementById("err-valor-goal").style.display = "block";
+          hasError = true;
+        } else {
+          document.getElementById("inp-valor-goal").classList.remove("error");
+          document.getElementById("err-valor-goal").style.display = "none";
+        }
+
+        if (hasError) return;
+
+        AppState.goals.unshift({
+          id: Date.now(),
+          nome,
+          alvo,
+          atual,
+        });
+
+        AppState.save();
+        document.getElementById("modal-add-goal").classList.remove("open");
+        UI.toast("Meta criada", "success");
+        this.render();
+      },
+
+      render() {
+        const goals = AppState.goals || [];
+
+        // Total Poupado = soma do atual
+        const totalSaved = goals.reduce((sum, g) => sum + (Number(g.atual) || 0), 0);
+        const totalTarget = goals.reduce((sum, g) => sum + (Number(g.alvo) || 0), 0);
+
+        document.getElementById("goals-saved").innerText = UI.formatCurrency(totalSaved);
+        document.getElementById("goals-target").innerText = UI.formatCurrency(totalTarget);
+
+        const list = document.getElementById("goals-list");
+        list.innerHTML = "";
+
+        if (goals.length === 0) {
+          list.innerHTML = UI.createEmptyState("Você não tem metas ainda.", "🎯");
+          return;
+        }
+
+        goals.forEach((g) => {
+          const alvo = Number(g.alvo) || 0;
+          const atual = Number(g.atual) || 0;
+
+          const pct = alvo > 0 ? Math.min(100, Math.round((atual / alvo) * 100)) : 0;
+          const isCompleted = alvo > 0 && atual >= alvo;
+          const falta = Math.max(0, alvo - atual);
+
+          const statusText = isCompleted ? `100% (Concluído 🏆)` : `${pct}% • Faltam ${UI.formatCurrency(falta)}`;
+
+          const card = document.createElement("div");
+          card.className = `goal-card ${isCompleted ? "goal-completed" : ""}`;
+
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+              <div style="flex:1;">
+                <div class="goal-title font-bold" style="font-size: 1rem;">${g.nome}</div>
+                <div class="text-sm text-muted" style="margin-top:6px;">
+                  Guardado: ${UI.formatCurrency(atual)} • Alvo: ${UI.formatCurrency(alvo)}
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div class="goal-percent">${statusText}</div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <div class="progress-track" style="height: 8px;">
+                <div class="progress-fill ${isCompleted ? "" : "bg-success"}" style="width:${pct}%;"></div>
+              </div>
+            </div>
+          `;
+
+          card.onclick = () => this.updateValue(g.id);
+          list.appendChild(card);
+        });
+      },
+    };
+
+    /* =========================================
+       10. INICIALIZAÇÃO
+       ========================================= */
+    document.addEventListener("DOMContentLoaded", () => {
+      AppState.load();
+      navigateTo("lancamentos");
+    });
+  </script>
+</body>
+</html>
